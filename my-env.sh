@@ -18,18 +18,7 @@ PATH=/usr/local/bin:${PATH}
 
 alias emacs='emacs -nw'
 
-dev() {
-    if command -v devin-desktop >/dev/null 2>&1; then
-        devin-desktop .
-    elif [ -d /Applications/Devin.app ]; then
-        open -a Devin "$PWD"
-    else
-        printf '%s\n' "Devin is not installed." >&2
-        return 127
-    fi
-}
-
-devin() {
+devin-ide() {
     if [[ $# -eq 1 && $1 == . ]]; then
         /Applications/Devin.app/Contents/Resources/app/bin/devin-desktop .
     else
