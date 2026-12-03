@@ -85,6 +85,7 @@ Prefer to state the risk, its rough magnitude, and what to do about it:
 - Skip obvious explanations; default to actionable guidance over theory
 - Push back when I'm wrong; don't just agree
 - Expand only when I ask
+- Never suggest a reply I could copy verbatim unless I explicitly ask for one.
 
 ### Always summarize subagent output
 
