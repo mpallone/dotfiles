@@ -5,7 +5,7 @@ description: >-
   following execution across files and repositories. Use for requests to trace
   a code path or explain a system with clickable source links, short snippets,
   and a paced walkthrough. Focuses on implemented behavior; a walkthrough of
-  changes in a pull request belongs to code-review-walkthrough.
+  changes in a pull request belongs to pr-walkthrough.
 ---
 
 # Code trace
