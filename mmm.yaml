@@ -1,0 +1,51 @@
+# mmm.yaml — personal-laptop (macOS) config for marks-markdown-manager
+#
+# This file is the version-controlled record of the AI context + skills that
+# get deployed to Claude Code on this machine. The dotfiles `ai/` tree is the
+# single source of truth; `mmm deploy` pushes it out to ~/.claude/.
+#
+# Re-deploy with:
+#   mmm deploy --config /Users/mpallone/src/mpallone/dotfiles/mmm.yaml --dry-run
+#   yes | mmm deploy --config /Users/mpallone/src/mpallone/dotfiles/mmm.yaml
+#   mmm status --config /Users/mpallone/src/mpallone/dotfiles/mmm.yaml
+# (NB: mmm has no --yes flag; overwrites are confirmed via a [Y/n] prompt,
+#  so `yes |` answers them non-interactively.)
+#
+# Scope: Claude Code only. codex/gemini/herdr CLIs are installed too, but this
+# laptop's canonical surface is Claude Code — add other tools here later if
+# wanted.
+#
+# The 9 skills deployed (each ai/skills/<name>/SKILL.md):
+#   code-trace, explain-simply, herdr-restore, mmm-deploy, morning-plan,
+#   pr-walkthrough, teach-me, track-to-dos, update-repos
+# NOTE: ai/skills/daily-ai-tools-digest.md is a loose note, not a skill, so the
+# skill directories are listed explicitly rather than pointing at ai/skills/
+# (which would otherwise sweep that stray .md into the deploy).
+
+# Global context: concatenated into ~/.claude/CLAUDE.md (with a Source header).
+context:
+  sources:
+    - ~/src/mpallone/dotfiles/ai/global-context/AGENTS.md
+  exclude: []
+
+# Skills: each entry is a directory containing a SKILL.md, copied by name into
+# the tool's skills dir. Enumerated so this reads as the record of the set.
+skills:
+  sources:
+    - ~/src/mpallone/dotfiles/ai/skills/code-trace
+    - ~/src/mpallone/dotfiles/ai/skills/explain-simply
+    - ~/src/mpallone/dotfiles/ai/skills/herdr-restore
+    - ~/src/mpallone/dotfiles/ai/skills/mmm-deploy
+    - ~/src/mpallone/dotfiles/ai/skills/morning-plan
+    - ~/src/mpallone/dotfiles/ai/skills/pr-walkthrough
+    - ~/src/mpallone/dotfiles/ai/skills/teach-me
+    - ~/src/mpallone/dotfiles/ai/skills/track-to-dos
+    - ~/src/mpallone/dotfiles/ai/skills/update-repos
+  exclude: []
+
+# Target tool: Claude Code.
+tools:
+  claude:
+    context_dir: "~/.claude/"
+    context_filename: "CLAUDE.md"
+    skills_dir: "~/.claude/skills/"
