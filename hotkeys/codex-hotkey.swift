@@ -17,7 +17,7 @@ private func log(_ message: String) {
 /// For example, pressing F18 in Chrome launches the same command as the Quick Action.
 private func launchCodex() {
     let launcher = FileManager.default.homeDirectoryForCurrentUser
-        .appendingPathComponent(".local/bin/new-codex-session")
+        .appendingPathComponent(".local/bin/new-agent-session")
     let process = Process()
     process.executableURL = launcher
     process.standardInput = FileHandle.nullDevice
@@ -30,7 +30,7 @@ private func launchCodex() {
     }
     do {
         try process.run()
-        log("launched new Codex session")
+        log("launched new agent session")
     } catch {
         log("could not start \(launcher.path): \(error.localizedDescription)")
     }
