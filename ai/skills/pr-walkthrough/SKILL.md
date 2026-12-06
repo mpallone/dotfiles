@@ -19,7 +19,8 @@ if understanding C requires A and B, present A and B first. Stay read-only.
 1. **At most 2,000 readable characters per message.** Count only what the
    reader reads. Exclude link markup (IDE citation tags and the URL half of
    Markdown links) and any to-do footer, such as the one `track-to-dos`
-   appends. Check every draft with `scripts/count_readable.py` before sending.
+   appends. Check every draft with
+   `scripts/count_readable.py --width <pane width>` (rule 4) before sending.
    When a step doesn't fit, split it into parts. This applies to detours and
    answers too.
 2. **Show step counts.** The first message lists every numbered step. Start
@@ -43,21 +44,59 @@ if understanding C requires A and B, present A and B first. Stay read-only.
    rather than eliding lines inside a snippet. When a point relies on a
    snippet from an earlier message, name that step.
 
+   **Tag each snippet's code fence with its language** (`go`, `python`,
+   `java`, `yaml`, ...) so the chat renders syntax colors. Keep the `NN +` /
+   `NN -` line-number and marker prefix that `snippet.py` emits inside the
+   fence.
+
+   **Pane width: 120 characters** per code-block line, counting the
+   line-number and marker prefix (tabs expand to 4-column stops). Every line
+   inside a fence, code or comment, must fit.
+
    **Explain inside the snippet, above the code it explains.** The chat pane
    is narrow, so never append comments to the end of a code line. Put each
    explanation on its own unnumbered comment line (`//`, `#`, `--` for the
    snippet's language) directly above the line or block it explains,
-   indented to match. Keep comment lines short enough to fit the pane (about
-   70 characters); wrap longer ones onto a second comment line. Annotate only
-   the lines that matter and never alter the source text. Use prose after the
-   snippet only for points that span lines or snippets: why, behavior
-   changes, inferences, and cross-references.
+   indented to match. Wrap longer comments onto more comment lines to fit the
+   pane width. Annotate only the lines that matter, and change the source
+   only in whitespace, as described below. Use prose after the snippet only
+   for points that span lines or snippets: why, behavior changes,
+   inferences, and cross-references.
 
-   ```
+   ```go
         // pin the fetch to the bundle's commit
    22 + 		Version: commit,
         // reject a response for a different commit
    29 + 	if res.Msg.GetVersion() != commit {
+   ```
+
+   **Re-break lines wider than the pane width; never let them soft-wrap.**
+   Break where a formatter (gofmt, black, prettier) would: after commas in
+   argument lists, at `||` and `&&` (on the side the language's formatter
+   puts them: line end in Go, line start in Python), or between chained
+   calls. Indent continuation lines one level. Only whitespace and line
+   breaks may change: keep every token, in order, and never rename, drop, or
+   reorder code. The first physical line keeps the head line number and
+   marker. Continuation lines get no number but keep the marker column (`+`,
+   `-`, or blank for unchanged lines), so added and removed code stay
+   distinguishable. You may trim leading indentation to the snippet's
+   minimum indent; say so when it matters. After a reformatted snippet, add
+   a sentence saying it differs from the file's layout only in whitespace.
+
+   Before, too wide for the pane:
+
+   ```go
+   52 + 	if !strings.HasSuffix(sourcePath, ".proto") || path.IsAbs(sourcePath) || path.Clean(sourcePath) != sourcePath || strings.HasPrefix(sourcePath, "../") || strings.ContainsAny(sourcePath, `\:#?`) {
+   ```
+
+   After, with indentation trimmed and a break at each `||`:
+
+   ```go
+   52 + if !strings.HasSuffix(sourcePath, ".proto") ||
+      +     path.IsAbs(sourcePath) ||
+      +     path.Clean(sourcePath) != sourcePath ||
+      +     strings.HasPrefix(sourcePath, "../") ||
+      +     strings.ContainsAny(sourcePath, `\:#?`) {
    ```
 
 5. **Show concrete values for the variables that drive the explanation.**
@@ -112,9 +151,10 @@ they are mechanical.
 ## Each message
 
 - Header with the step count.
-- Each snippet with its link and line numbers, with plain-language
-  explanations as comment lines above the lines they explain (rule 4),
-  plus brief prose only for cross-line points.
+- Each snippet with its link and line numbers, in a language-tagged fence
+  fitted to the pane width, with plain-language explanations as comment
+  lines above the lines they explain (rule 4), plus brief prose only for
+  cross-line points.
 - Explain why when the code, tests, or commit history show it, and label
   inferences as inferences.
 - `Reply **N** for ...`, then the to-do footer if one is active.
@@ -138,5 +178,7 @@ recap unless they ask for one.
 - `scripts/snippet.py --repo <path> --base <merge-base> --head <head> <file>
   <a-b> [<a-b> ...]` prints numbered, `+`/`-`-marked lines for each range,
   separated by `~~~`.
-- `scripts/count_readable.py [draft.md]` prints the readable character count
-  and exits 1 when it's over 2,000.
+- `scripts/count_readable.py [--width <pane width>] [draft.md]` prints the
+  readable character count and exits 1 when it's over 2,000. With `--width`,
+  it also lists each line inside a code fence wider than the pane width and
+  exits 2 when there are any (and the count is within the limit).
