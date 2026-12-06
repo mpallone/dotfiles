@@ -3,7 +3,7 @@ name: pr-walkthrough
 description: >-
   Walk a reader through a pull request, branch, or commit range in
   prerequisite order, one short message at a time. Every explained point gets
-  a clickable file link, line numbers, and the complete verbatim snippet
+  a clickable file link, line numbers, and the complete source snippet
   inline. Use for "walk me through this PR", "help me understand these
   changes", or "what should I read first". For comprehension only: not for
   review verdicts, fixes, or a one-shot summary.
@@ -36,13 +36,21 @@ if understanding C requires A and B, present A and B first. Stay read-only.
      clickable local file links.
    If you can't link a file, don't name it; describe it instead.
 4. **Print a snippet for everything you explain.** Give the file, the line
-   numbers, and the complete verbatim snippet in the chat. Number lines from
+   numbers, and the complete source snippet in the chat. Number lines from
    the head revision. Mark added lines `+` and removed lines `-` (removed lines
    have no number); leave unchanged lines unmarked. Generate snippets with
    `scripts/snippet.py` instead of retyping code. Pick tight line ranges
    rather than eliding lines inside a snippet. When a point relies on a
    snippet from an earlier message, name that step.
-5. **`N` means next.** Treat `N`, `n`, `next`, and `continue` as "advance one
+5. **Show concrete values for the variables that drive the explanation.**
+   Follow one realistic input through the relevant intermediate values and
+   result. Use values from tests or fixtures when they illustrate the point.
+   Otherwise, use representative values and label them as examples. Keep the
+   source text intact. Prefer short end-of-line comments labeled `example`
+   when they fit, such as `const total = price * quantity; // example: 12 * 3 = 36`.
+   Put longer examples just below the snippet and tie them to the relevant
+   variables or line numbers.
+6. **`N` means next.** Treat `N`, `n`, `next`, and `continue` as "advance one
    message." End every message with `Reply **N** for <what comes next>.`
 
 ## Setup, before the first message
