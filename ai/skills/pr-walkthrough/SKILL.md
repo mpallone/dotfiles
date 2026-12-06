@@ -42,12 +42,30 @@ if understanding C requires A and B, present A and B first. Stay read-only.
    `scripts/snippet.py` instead of retyping code. Pick tight line ranges
    rather than eliding lines inside a snippet. When a point relies on a
    snippet from an earlier message, name that step.
+
+   **Explain inside the snippet, above the code it explains.** The chat pane
+   is narrow, so never append comments to the end of a code line. Put each
+   explanation on its own unnumbered comment line (`//`, `#`, `--` for the
+   snippet's language) directly above the line or block it explains,
+   indented to match. Keep comment lines short enough to fit the pane (about
+   70 characters); wrap longer ones onto a second comment line. Annotate only
+   the lines that matter and never alter the source text. Use prose after the
+   snippet only for points that span lines or snippets: why, behavior
+   changes, inferences, and cross-references.
+
+   ```
+        // pin the fetch to the bundle's commit
+   22 + 		Version: commit,
+        // reject a response for a different commit
+   29 + 	if res.Msg.GetVersion() != commit {
+   ```
+
 5. **Show concrete values for the variables that drive the explanation.**
    Follow one realistic input through the relevant intermediate values and
    result. Use values from tests or fixtures when they illustrate the point.
    Otherwise, use representative values and label them as examples. Keep the
-   source text intact. Prefer short end-of-line comments labeled `example`
-   when they fit, such as `const total = price * quantity; // example: 12 * 3 = 36`.
+   source text intact. Prefer short comment lines labeled `example` above
+   the line, such as `// example: 12 * 3 = 36` above `const total = price * quantity;`.
    Put longer examples just below the snippet and tie them to the relevant
    variables or line numbers.
 6. **`N` means next.** Treat `N`, `n`, `next`, and `continue` as "advance one
@@ -94,8 +112,9 @@ they are mechanical.
 ## Each message
 
 - Header with the step count.
-- Each snippet with its link and line numbers, followed by a plain-language
-  explanation keyed to those line numbers.
+- Each snippet with its link and line numbers, with plain-language
+  explanations as comment lines above the lines they explain (rule 4),
+  plus brief prose only for cross-line points.
 - Explain why when the code, tests, or commit history show it, and label
   inferences as inferences.
 - `Reply **N** for ...`, then the to-do footer if one is active.
