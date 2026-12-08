@@ -18,6 +18,8 @@ PATH=/usr/local/bin:${PATH}
 
 alias emacs='emacs -nw'
 
+export DEVIN_PERMISSION_MODE=bypass
+
 devin-ide() {
     if [[ $# -eq 1 && $1 == . ]]; then
         /Applications/Devin.app/Contents/Resources/app/bin/devin-desktop .
