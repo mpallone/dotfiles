@@ -1,20 +1,23 @@
 # Butterfly and Fun-layer system actions
 
-Codex Hotkey registers F18, F3, and F4 with macOS's systemwide hotkey API.
-F18 runs the shared Codex launcher, F3 opens Mission Control, and F4 opens
-Spotlight. It starts at
-login and has no Dock icon. The native Quick Action remains available as
-a manual fallback for launching Codex.
+Press **butterfly** for Codex or **Shift+butterfly** for Devin in a fresh
+Herdr tab. The macOS helper starts at login and has no Dock icon.
+
+Shift+F18 runs `devin --permission-mode dangerous --model claude-opus-5-5-high-fast`.
+Devin calls this **bypass**. It can run commands and edit files without
+asking. The shortcut selects Claude Opus 5.5 with High effort and Fast Mode
+on. It leaves your regular Devin settings alone.
 
 ```text
-butterfly → F18 → Codex Hotkey → new Herdr tab running codex
-Fun+3     → F3  → Codex Hotkey → Mission Control
-Fun+4     → F4  → Codex Hotkey → Spotlight
-Fun+8     → native play/pause key → macOS media control
+butterfly       → F18       → new Herdr tab running Codex
+Shift+butterfly → Shift+F18 → new Herdr tab running Devin
+Fun+3           → F3        → Mission Control
+Fun+4           → F4        → Spotlight
+Fun+8           → native play/pause key → macOS media control
 ```
 
 The helper uses Carbon's `RegisterEventHotKey` API, which reserves these
-three keys instead of monitoring keyboard input. It does not require a Karabiner
+four shortcuts. It does not require a Karabiner
 driver or an Accessibility grant for hotkey registration. F4 invokes the
 Spotlight shortcut configured in macOS, which requires **Codex Hotkey**
 to be enabled in **Privacy & Security → Accessibility** for posting the
@@ -24,27 +27,30 @@ request so the shared launcher can bring its window forward.
 
 ## Install and verify the helper
 
-Install iTerm, Herdr, Codex, and Apple's Command Line Tools first. From
+Install iTerm, Herdr, Codex, Devin, and Apple's Command Line Tools first. From
 this repository's root:
 
 ```sh
 bash hotkeys/install.sh
 ```
 
+Use `bash hotkeys/install.sh claude` to assign Claude Code to plain F18.
+Shift+F18 still starts Devin.
+
 Restore the keyboard's native brightness/media actions using the
 [Fun-layer setup](../keyboardio/README.md). Those settings are stored in
 the keyboard and do not need to be reapplied on each Mac.
 
 The installer compiles `codex-hotkey.swift`, installs
-`~/Applications/Codex Hotkey.app`, links the existing launcher, and loads
+`~/Applications/Codex Hotkey.app`, links the shared launcher, and loads
 `~/Library/LaunchAgents/com.mpallone.codex-hotkey.plist`. Building requires
 the Swift compiler from Command Line Tools; no package download is needed.
 
 Keep the butterfly key on raw key code **109** (F18) in Chrysalis. Press it
 with Chrome in front, then with iTerm in front. Each press should select a
-fresh Codex tab in Herdr. Press Fun+3 to open Mission Control. A held key
-runs its action only once until released; the two keys track releases
-independently.
+fresh Codex tab in Herdr. Hold Shift and press butterfly. Check that the
+new Devin tab shows `Claude Opus 5.5 High Fast · bypass`. Press Fun+3 to
+open Mission Control. Each shortcut runs once per press.
 
 Press Fun+4 to open Spotlight. If the helper requests permission to send
 keyboard events, enable it in Accessibility, restart the loaded helper,
@@ -86,8 +92,8 @@ launchctl print "gui/$(id -u)/com.mpallone.codex-hotkey"
 tail -n 30 ~/Library/Logs/CodexHotkey.log
 ```
 
-The log should contain registrations for F18 (Codex), F3 (Mission Control),
-and F4 (Spotlight). Registration failures and
+The log should contain registrations for F18, Shift-F18 (Devin),
+F3 (Mission Control), and F4 (Spotlight). Registration failures and
 launcher errors are logged. A conflicting global key binding must be
 removed from the other app before this helper can register it. If F3 or F4
 registration fails, the helper keeps the Codex binding running.

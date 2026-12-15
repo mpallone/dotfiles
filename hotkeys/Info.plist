@@ -17,6 +17,6 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>Open a new Codex session in iTerm when you press the butterfly key.</string>
+	<string>Open a new agent session in iTerm with the butterfly key or Shift-butterfly.</string>
 </dict>
 </plist>

@@ -1,10 +1,7 @@
 #!/bin/bash
 set -eu
 
-# Which agent the butterfly key (F18) launches on THIS machine. The helper is
-# agent-neutral: it runs ~/.local/bin/new-agent-session, which this installer
-# points at the chosen launcher. Default codex preserves prior behavior; pass
-# "claude" on machines where F18 should open Claude Code instead.
+# F18 uses the configured agent. Shift-F18 always launches Devin.
 #   bash hotkeys/install.sh          # F18 -> codex (default)
 #   bash hotkeys/install.sh claude   # F18 -> claude
 agent_kind="${1:-codex}"
@@ -21,10 +18,10 @@ agent="$HOME/Library/LaunchAgents/$label.plist"
 domain="gui/$(id -u)"
 log_file="$HOME/Library/Logs/CodexHotkey.log"
 launcher="$HOME/.local/bin/new-agent-session"
-launcher_src="$repo_dir/shortcuts/new-${agent_kind}-session.sh"
+launcher_src="$repo_dir/shortcuts/new-agent-session.sh"
 
-if [ ! -f "$launcher_src" ]; then
-  printf 'Launcher script not found: %s\n' "$launcher_src" >&2
+if [ ! -x "$launcher_src" ]; then
+  printf 'Missing or non-executable launcher: %s\n' "$launcher_src" >&2
   exit 1
 fi
 if [ -e "$launcher" ] && [ ! -L "$launcher" ]; then
@@ -50,6 +47,7 @@ agent_build="$build_dir/$label.plist"
 /usr/bin/plutil -insert Label -string "$label" "$agent_build"
 /usr/bin/plutil -insert ProgramArguments -json '[]' "$agent_build"
 /usr/bin/plutil -insert ProgramArguments.0 -string "$app/Contents/MacOS/codex-hotkey" "$agent_build"
+/usr/bin/plutil -insert ProgramArguments.1 -string "$agent_kind" "$agent_build"
 /usr/bin/plutil -insert RunAtLoad -bool YES "$agent_build"
 /usr/bin/plutil -insert KeepAlive -bool YES "$agent_build"
 /usr/bin/plutil -insert ThrottleInterval -integer 10 "$agent_build"
@@ -57,4 +55,4 @@ agent_build="$build_dir/$label.plist"
 /usr/bin/plutil -insert StandardErrorPath -string "$log_file" "$agent_build"
 cp "$agent_build" "$agent"
 /bin/launchctl bootstrap "$domain" "$agent"
-printf 'Installed Codex Hotkey (F18 -> %s) and enabled it at login. Log: %s\n' "$agent_kind" "$log_file"
+printf 'Installed Codex Hotkey (F18 -> %s, Shift-F18 -> Devin) and enabled it at login. Log: %s\n' "$agent_kind" "$log_file"

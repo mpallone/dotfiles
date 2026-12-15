@@ -3,10 +3,12 @@ import Carbon
 
 private let hotkeySignature: OSType = 0x43445848
 private enum HotkeyAction: UInt32 {
-    case codex = 1
+    case defaultAgent = 1
     case missionControl = 2
     case spotlight = 3
+    case devin = 4
 }
+private let defaultAgent = CommandLine.arguments.dropFirst().first ?? "codex"
 private var heldKeys = Set<UInt32>()
 
 private func log(_ message: String) {
@@ -14,23 +16,26 @@ private func log(_ message: String) {
 }
 
 /// Start the shared launcher asynchronously so its startup wait cannot block key events.
-/// For example, pressing F18 in Chrome launches the same command as the Quick Action.
-private func launchCodex() {
+/// The installer supplies the F18 agent. Shift-F18 always passes "devin".
+private func launchAgent(_ kind: String) {
     let launcher = FileManager.default.homeDirectoryForCurrentUser
         .appendingPathComponent(".local/bin/new-agent-session")
     let process = Process()
     process.executableURL = launcher
+    process.arguments = [kind]
     process.standardInput = FileHandle.nullDevice
     process.standardOutput = FileHandle.standardOutput
     process.standardError = FileHandle.standardError
     process.terminationHandler = { process in
-        if process.terminationStatus != 0 {
-            log("launcher exited with status \(process.terminationStatus)")
+        if process.terminationStatus == 0 {
+            log("Herdr detected \(kind)")
+        } else {
+            log("\(kind) launcher exited with status \(process.terminationStatus)")
         }
     }
     do {
         try process.run()
-        log("launched new agent session")
+        log("starting \(kind)")
     } catch {
         log("could not start \(launcher.path): \(error.localizedDescription)")
     }
@@ -96,8 +101,10 @@ private func handleHotkey(
     case UInt32(kEventHotKeyPressed):
         if heldKeys.insert(receivedID.id).inserted {
             switch action {
-            case .codex:
-                launchCodex()
+            case .defaultAgent:
+                launchAgent(defaultAgent)
+            case .devin:
+                launchAgent("devin")
             case .missionControl:
                 openMissionControl()
             case .spotlight:
@@ -126,22 +133,23 @@ guard handlerStatus == noErr else {
     log("could not install hotkey handler (status \(handlerStatus))")
     exit(1)
 }
-private let bindings: [(code: UInt32, action: HotkeyAction, name: String)] = [
-    (UInt32(kVK_F18), .codex, "F18 (Codex)"),
-    (UInt32(kVK_F3), .missionControl, "F3 (Mission Control)"),
-    (UInt32(kVK_F4), .spotlight, "F4 (Spotlight)")
+private let bindings: [(code: UInt32, modifiers: UInt32, action: HotkeyAction, name: String)] = [
+    (UInt32(kVK_F18), 0, .defaultAgent, "F18 (\(defaultAgent))"),
+    (UInt32(kVK_F18), UInt32(shiftKey), .devin, "Shift-F18 (Devin)"),
+    (UInt32(kVK_F3), 0, .missionControl, "F3 (Mission Control)"),
+    (UInt32(kVK_F4), 0, .spotlight, "F4 (Spotlight)")
 ]
 var hotkeys = [EventHotKeyRef]()
 for binding in bindings {
     var hotkey: EventHotKeyRef?
     let identifier = EventHotKeyID(signature: hotkeySignature, id: binding.action.rawValue)
     let status = RegisterEventHotKey(
-        binding.code, 0, identifier, GetEventDispatcherTarget(), 0, &hotkey
+        binding.code, binding.modifiers, identifier, GetEventDispatcherTarget(), 0, &hotkey
     )
     guard status == noErr, let hotkey = hotkey else {
         log("could not register \(binding.name) (status \(status)); another app may own it")
-        // A conflicting system action must not disable the Codex key.
-        if binding.action == .codex { exit(1) }
+        // A conflicting system action must not disable the default agent key.
+        if binding.action == .defaultAgent { exit(1) }
         continue
     }
     hotkeys.append(hotkey)
