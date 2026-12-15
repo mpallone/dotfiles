@@ -114,6 +114,9 @@ if understanding C requires A and B, present A and B first. Stay read-only.
 
 - Resolve the change set: a PR URL or number, a branch plus its base, or a
   commit range. Ask when the base is ambiguous.
+- For a PR, read its description from the host. Treat a body that is empty
+  after trimming whitespace as missing. If the lookup fails, report that
+  you couldn't verify whether a description exists.
 - Record the base, head, and merge-base SHAs. Use the PR's head commit, not a
   synthetic merge commit.
 - Fetch read-only. Never check out, stash, or reset over the user's working
@@ -147,6 +150,15 @@ Order ideas by dependency, not files by path:
 Every changed file belongs to some step. Purely mechanical edits, such as a
 new constructor argument at each call site, can share one message; say that
 they are mechanical.
+
+## Opening message
+
+If the PR has no description, open with **Suggested PR description** and
+draft one to three sentences from the diff and commit history. State what
+changed and why it matters when the evidence supports it. Keep the draft in
+the session. Follow it with the numbered walkthrough plan and the usual
+`Reply **N** for ...` prompt. The full opening follows the 2,000-character
+limit in rule 1.
 
 ## Each message
 
