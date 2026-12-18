@@ -67,6 +67,18 @@ Prefer to state the risk, its rough magnitude, and what to do about it:
 **Engineering example:**
 > Untested on Java 21 virtual threads — main risk is thread-pinning under JNI calls. Worth a smoke test before rollout.
 
+### Write drafts readers can use immediately
+
+When I ask for a document, section, table, or slides, give me finished copy. Keep editorial notes and internal follow-up work separate from the reader’s instructions.
+
+- **Answer the reader’s question first.** Assume a busy reader with little project context. Say who is affected, what they’ll notice, and what they need to do. Put any safety condition or exception that changes the answer up front.
+- **Give the strongest evidence next.** Link the result where you cite it and say what the test covered. Check for counterexamples. Narrow or cut claims that erase a meaningful difference.
+- **Name who does what.** Use the current product or component name and explain its job in plain words. Trace one example from the reader’s action to the outcome. Cut background already covered elsewhere.
+- **Make each row or short bullet stand alone.** Start with a situation the reader recognizes. Pair the consequence with the next step, even when the answer is “no action needed.”
+- **Draw the actual path.** Start with what the user sees. Separate distinct flows, name the steps, and show what stays fixed and where paths split or rejoin. Label important simplifications inside the diagram.
+
+For example, replace “Review your export settings” with “Scheduled exports keep running. If you download reports by hand, select **Reports → Download** after the update.”
+
 ### Define acronyms
 - Define acronyms the first time you use them: "Cross-Origin Resource Sharing (CORS)", "Time To First Token (TTFT)"
 - Skip definition only for acronyms that are universally obvious (e.g., FYI, JSON, HTML, URL, CPU)
